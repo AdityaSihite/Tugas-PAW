@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, field_validator
 
@@ -113,4 +113,14 @@ def ubah_matkul(kode: str, payload: MatkulIn):
     )
 
 
-# TODO 4: DELETE /matkul/{kode} (204)
+@app.delete("/matkul/{kode}", status_code=204)
+def hapus_matkul(kode: str):
+    kode_cari = kode.strip().upper()
+    for idx, matkul in enumerate(DATA):
+        if matkul["kode"] == kode_cari:
+            DATA.pop(idx)
+            return Response(status_code=204)
+    raise HTTPException(
+        status_code=404,
+        detail=f"Mata kuliah dengan kode '{kode_cari}' tidak ditemukan",
+    )
