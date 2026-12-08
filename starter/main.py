@@ -25,7 +25,30 @@ def beranda():
     return {"pesan": "API KRS berjalan"}
 
 
-# TODO 1: GET /matkul dengan query sks (opsional) dan batas (bawaan 5 + A)
-# TODO 2: GET /matkul/{kode}, 404 bila tidak ada
+@app.get("/halo/{nama}")
+def sapa(nama: str):
+    return {"pesan": f"Halo, {nama}! Selamat datang di API KRS."}
+
+
+@app.get("/matkul")
+def daftar_matkul(sks: int | None = None, batas: int = 9):
+    hasil = DATA
+    if sks is not None:
+        hasil = [m for m in hasil if m["sks"] == sks]
+    return hasil[:batas]
+
+
+@app.get("/matkul/{kode}")
+def detail_matkul(kode: str):
+    kode_cari = kode.strip().upper()
+    for matkul in DATA:
+        if matkul["kode"] == kode_cari:
+            return matkul
+    raise HTTPException(
+        status_code=404,
+        detail=f"Mata kuliah dengan kode '{kode_cari}' tidak ditemukan",
+    )
+
+
 # TODO 3: model MatkulIn dan POST /matkul (201, 409 bila kode sudah ada)
 # TODO 4: PUT /matkul/{kode} dan DELETE /matkul/{kode} (204)
